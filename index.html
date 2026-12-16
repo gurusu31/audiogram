@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="オージオグラム">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>オージオグラム記録</title>
+<style>
+:root{--R:#d32f2f;--L:#1565c0;--ink:#1f2933;--muted:#667085;--line:#d9dee5;--bg:#f3f5f7;--accent:#0f766e;--so:#b45309}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%;line-height:1.5;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);width:100%;min-width:0}
+textarea{resize:vertical;min-height:70px}
+
+header.app{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line)}
+header.app h1{font-size:17px;margin:0;white-space:nowrap}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn{min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:600;font-size:14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.danger{color:#b42318}
+
+.wrap{max-width:1280px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:700}
+.rowhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.rowhead h2{margin:0}
+.status{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef2f6;color:var(--muted)}
+.status.dirty{background:#fff4e5;color:var(--so)}
+.status.saved{background:#e7f6f3;color:var(--accent)}
+
+.patient{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 12px}
+.patient label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:2px}
+
+.work{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"graph picker" "graph side";grid-template-rows:auto 1fr;gap:12px;align-items:start;margin-bottom:12px}
+.picker{grid-area:picker;margin:0;position:sticky;top:64px;z-index:10}
+.graph-card{grid-area:graph;margin:0}
+.side{grid-area:side}
+.graph-card svg{width:100%;height:auto;display:block;touch-action:none;-webkit-user-select:none;user-select:none}
+.graph-hint{font-size:12px;color:var(--muted);margin-top:4px}
+
+.pmain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
+.ptoggle{display:none}
+.pmore{margin-top:8px}
+.badges{display:flex;gap:3px}
+.badge{font-size:11px;line-height:1.5;padding:0 6px;border-radius:99px;background:var(--so);color:#fff;font-weight:700;white-space:nowrap}
+.badge.m{background:var(--ink)}
+.badge.sel{background:var(--accent)}
+.prow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.glabel{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.seg{display:flex;gap:4px}
+.seg button{flex:1;min-width:0;min-height:44px;border:2px solid var(--line);border-radius:8px;background:#fff;font-weight:700;font-size:15px;padding:2px 4px}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg button.r[aria-pressed="true"]{background:var(--R);border-color:var(--R)}
+.seg button.l[aria-pressed="true"]{background:var(--L);border-color:var(--L)}
+.seg button.so[aria-pressed="true"]{background:var(--so);border-color:var(--so)}
+.seg button.so{font-size:13px}
+.now{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 8px;background:#f7f8fa;border-radius:8px;font-weight:700}
+.now svg{width:40px;height:34px;flex:none}
+.edit{margin-top:8px;font-size:14px}
+.edit .einfo{margin-bottom:6px}
+.ebtn{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.ebtn button{min-height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:700;font-size:13px;padding:2px}
+.emask{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--muted)}
+.emask input{width:80px;text-align:center}
+.edit .empty{color:var(--muted);font-size:13px}
+.eR{color:var(--R)}.eL{color:var(--L)}
+
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:4px 6px;text-align:center}
+thead th{background:#f7f8fa;font-size:12px}
+tbody th{text-align:left;white-space:nowrap;font-size:13px;background:#fcfcfd}
+.tscroll{overflow-x:auto}
+td.cw{padding:0}
+.cell{width:100%;min-width:44px;min-height:36px;border:none;background:transparent;font-weight:700;font-size:15px}
+.cell.sel{outline:2px solid var(--accent);outline-offset:-2px}
+td.cw input{border:none;border-radius:0;text-align:center;min-width:52px;padding:6px 2px}
+td.gray{background:#eceef1}
+.subhead th{background:#f7f8fa;font-size:12px;text-align:left;color:var(--muted)}
+.symth{display:inline-flex;align-items:center;gap:4px}
+.symth svg{width:24px;height:20px}
+.noise{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
+.noise select{width:auto}
+.extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+
+.avg td{font-weight:700;font-size:16px}
+.avg .na{color:#aab0b8;font-weight:400}
+.note-s{font-size:12px;color:var(--muted);margin:6px 0 0}
+
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:13px}
+.legend div{display:flex;align-items:center;gap:6px}
+.legend svg{width:34px;height:30px;flex:none}
+.legend .lines svg{width:44px}
+
+.settings{display:grid;gap:8px;font-size:14px}
+.settings label.chk{display:flex;align-items:center;gap:8px}
+.settings input[type=checkbox]{width:20px;height:20px;flex:none}
+
+details.notes summary{cursor:pointer;font-weight:700;font-size:15px}
+.notes h3{font-size:14px;margin:12px 0 4px;border-left:4px solid var(--accent);padding-left:6px}
+.notes ul{margin:0;padding-left:1.3em}
+.notes li{margin:2px 0}
+.formula{font-family:"Consolas","Menlo",monospace;background:#f3f5f7;padding:0 4px;border-radius:4px}
+.caution{font-size:12px;color:var(--muted);margin-top:10px}
+
+dialog{border:none;border-radius:12px;padding:0;width:min(560px,94vw);max-height:86vh;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+.dbody{padding:14px;display:flex;flex-direction:column;gap:8px;max-height:86vh}
+.dhead{display:flex;justify-content:space-between;align-items:center}
+.dhead b{font-size:16px}
+.menu button{display:block;width:100%;text-align:left;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:600;font-size:15px}
+.menu hr{border:none;border-top:1px solid var(--line);margin:4px 0}
+#lItems{overflow:auto;flex:1;min-height:120px}
+.litem{display:flex;align-items:center;gap:6px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.litem.cur{background:#e7f6f3}
+.lmain{flex:1;min-width:0;display:flex;flex-direction:column}
+.lmain span{font-size:12px;color:var(--muted)}
+.litem button{min-height:38px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:700}
+.empty{color:var(--muted);text-align:center;padding:20px 0}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2933;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:100}
+#toast.show{opacity:1}
+#printArea{display:none}
+
+@media (max-width:1000px){
+  .patient{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .work{grid-template-columns:minmax(0,1fr);grid-template-areas:"picker" "graph" "side";grid-template-rows:auto}
+  .picker{top:57px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+  .pmain{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+  .ptoggle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:64px;min-height:44px;padding:2px 8px;border:2px solid var(--line);border-radius:8px;background:#fff;font-weight:700;font-size:12px}
+  .picker.collapsed .pmore{display:none}
+  .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .side .card{margin:0}
+}
+@media (max-width:600px){
+  .wrap{padding:8px}
+  header.app{padding:6px 8px}
+  header.app h1{font-size:15px}
+  .tools{gap:4px}
+  .btn{min-height:36px;padding:4px 8px;font-size:13px}
+  .wide-only{display:none}
+  .card{padding:8px;margin-bottom:8px}
+  .patient{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .picker{top:49px;padding:6px 8px}
+  .pmain .glabel{display:none}
+  .pmain{gap:6px}
+  .pmore{margin-top:6px}
+  .prow{gap:6px}
+  .seg button{min-height:38px;font-size:14px}
+  .seg button.so{font-size:11px;line-height:1.2}
+  .now{margin-top:6px;padding:3px 6px;font-size:13px}
+  .now svg{width:32px;height:28px}
+  .edit{margin-top:6px;font-size:13px}
+  .ebtn button{font-size:12px}
+  .side,.extra{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:440px){
+  header.app h1{display:none}
+  header.app{justify-content:flex-end}
+}
+
+/* 印刷:用紙レイアウトのSVGだけを出す(A4縦) */
+@media print{
+  /* スマホのブラウザは独自に余白を足すことがあるため、用紙は「幅に合わせて縮小」で1ページに収める */
+  @page{size:A4 portrait;margin:6mm}
+  html,body{background:#fff;height:auto!important;margin:0}
+  body>*:not(#printArea):not(.defs){display:none!important}
+  #printArea{display:block}
+  /* 幅と高さの両方に収める(レター用紙やヘッダー/フッターで縦が短くなっても1ページ) */
+  #printArea{overflow:hidden}
+  #printSheet{width:clamp(84%,calc(95vh / 1.4142),100%);margin:0 auto;break-after:avoid;page-break-after:avoid}
+  #printSheet svg{display:block;width:100%;height:auto;break-inside:avoid;page-break-inside:avoid}
+  #printNotes{padding:14mm 16mm;break-before:page;font-size:9.5pt;color:#111}
+  #printNotes:empty{display:none}
+  #printNotes h2{font-size:12pt;margin:0 0 4mm}
+  #printNotes h3{font-size:10pt;margin:4mm 0 1mm;border-left:3px solid #333;padding-left:2mm}
+  #printNotes ul{margin:0;padding-left:1.3em}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<svg class="defs" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d32f2f"/></marker>
+    <marker id="arL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1565c0"/></marker>
+  </defs>
+</svg>
+
+<header class="app">
+  <h1>オージオグラム</h1>
+  <div class="tools">
+    <button class="btn" id="bUndo">元に戻す</button>
+    <button class="btn primary" id="bSave">保存</button>
+    <button class="btn" id="bList">一覧</button>
+    <button class="btn wide-only" id="bImg">画像</button>
+    <button class="btn wide-only" id="bPrint">印刷</button>
+    <button class="btn" id="bMenu">メニュー</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="card">
+    <div class="rowhead"><h2>患者・検査情報</h2><span class="status" id="status"></span></div>
+    <div class="patient">
+      <label>No.<input data-b="no" autocomplete="off"></label>
+      <label>検査日<input data-b="date" type="date"></label>
+      <label>氏名<input data-b="name" autocomplete="off"></label>
+      <label>年齢（才）<input data-b="age" inputmode="numeric" autocomplete="off"></label>
+      <label>性別<select data-b="sex"><option value=""></option><option>男</option><option>女</option></select></label>
+      <label>測定者<input data-b="by" autocomplete="off"></label>
+    </div>
+  </section>
+
+  <div class="work">
+    <section class="card picker" id="picker">
+      <div class="pmain">
+        <div><span class="glabel">耳</span><div class="seg" data-g="ear"><button data-v="R" class="r">右</button><button data-v="L" class="l">左</button></div></div>
+        <div><span class="glabel">種類</span><div class="seg" data-g="type"><button data-v="AC">気導</button><button data-v="BC">骨導</button></div></div>
+        <button class="ptoggle" id="pToggle" aria-expanded="true" aria-controls="pMore"><span id="pBadges" class="badges"></span><span id="pChev"></span></button>
+      </div>
+      <div class="pmore" id="pMore">
+        <div class="prow">
+          <div><span class="glabel">マスキング</span><div class="seg" data-g="m"><button data-v="0">なし</button><button data-v="1">あり</button></div></div>
+          <div><span class="glabel">反応</span><div class="seg" data-g="so"><button data-v="0">あり</button><button data-v="1" class="so">スケールアウト</button></div></div>
+        </div>
+        <div class="now"><span id="nowSym"></span><span id="nowText"></span></div>
+        <div class="edit" id="edit"></div>
+      </div>
+    </section>
+
+    <section class="card graph-card">
+      <svg id="graph" role="img" aria-label="オージオグラム"></svg>
+      <div class="graph-hint">グラフに触れたまま指を動かすと位置を合わせられます。離した位置に記録します（5dB刻み）。</div>
+    </section>
+
+    <div class="side">
+      <section class="card">
+        <h2>平均聴力レベル（気導）</h2>
+        <table class="avg"><thead><tr><th></th><th>3分法</th><th>4分法</th><th>6分法</th></tr></thead><tbody id="avgBody"></tbody></table>
+        <p class="note-s" id="avgNote"></p>
+      </section>
+      <section class="card">
+        <h2>記号</h2>
+        <div class="legend" id="legend"></div>
+      </section>
+      <section class="card">
+        <h2>設定</h2>
+        <div class="settings">
+          <label class="chk"><input type="checkbox" id="sHalf">中間周波数（750/1500/3000/6000Hz）にも記入する</label>
+          <label class="chk"><input type="checkbox" id="sMaskSym">マスキングした気導を △（右）□（左）で書く</label>
+          <label class="chk"><input type="checkbox" id="sLeftDash">左気導の線を破線にする</label>
+          <label>スケールアウトを含む平均の計算
+            <select id="sSo"><option value="plus5">記録値（最大出力）＋5dB で計算</option><option value="asis">記録値のまま計算</option></select>
+          </label>
+          <label class="chk"><input type="checkbox" id="sNotes">印刷時に注意書きのページを付ける</label>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>聴力レベル (dB HL)・マスキング</h2>
+    <div class="tscroll"><table id="tbl"></table></div>
+    <div class="noise">マスキングノイズ
+      <select data-b="noise"><option value="">（未選択）</option><option>バンドノイズ</option><option>ウエイトノイズ</option><option>ホワイトノイズ</option></select>
+    </div>
+    <p class="note-s">↓＝スケールアウト　M＝マスキングあり。閾値のマスをタップするとグラフ上の点を選んで修正できます。マスキング欄には非検査耳に与えた雑音のレベル(dB)を入力します。</p>
+  </section>
+
+  <section class="card">
+    <h2>SISI検査・語音検査</h2>
+    <div class="extra">
+      <div class="tscroll"><table>
+        <thead><tr><th>SISI 周波数(Hz)</th><th class="eR">右 dB</th><th class="eR">右 %</th><th class="eL">左 dB</th><th class="eL">左 %</th></tr></thead>
+        <tbody>
+          <tr><td class="cw"><input data-b="sisi.0.f" inputmode="numeric"></td><td class="cw"><input data-b="sisi.0.rdb" inputmode="numeric"></td><td class="cw"><input data-b="sisi.0.rpct" inputmode="numeric"></td><td class="cw"><input data-b="sisi.0.ldb" inputmode="numeric"></td><td class="cw"><input data-b="sisi.0.lpct" inputmode="numeric"></td></tr>
+          <tr><td class="cw"><input data-b="sisi.1.f" inputmode="numeric"></td><td class="cw"><input data-b="sisi.1.rdb" inputmode="numeric"></td><td class="cw"><input data-b="sisi.1.rpct" inputmode="numeric"></td><td class="cw"><input data-b="sisi.1.ldb" inputmode="numeric"></td><td class="cw"><input data-b="sisi.1.lpct" inputmode="numeric"></td></tr>
+        </tbody></table></div>
+      <div class="tscroll"><table>
+        <thead><tr><th>語音検査</th><th class="eR">右 dB</th><th class="eR">右 %</th><th class="eL">左 dB</th><th class="eL">左 %</th></tr></thead>
+        <tbody>
+          <tr><th>語音聴取閾値</th><td class="cw"><input data-b="sp.srtR" inputmode="numeric"></td><td>50</td><td class="cw"><input data-b="sp.srtL" inputmode="numeric"></td><td>50</td></tr>
+          <tr><th>語音弁別能</th><td class="cw"><input data-b="sp.sdRdb" inputmode="numeric"></td><td class="cw"><input data-b="sp.sdRpct" inputmode="numeric"></td><td class="cw"><input data-b="sp.sdLdb" inputmode="numeric"></td><td class="cw"><input data-b="sp.sdLpct" inputmode="numeric"></td></tr>
+        </tbody></table></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>所見・備考</h2>
+    <textarea data-b="findings" rows="3"></textarea>
+    <p class="note-s">印刷・画像には3行（1行あたり全角約55字）まで入ります。</p>
+  </section>
+
+  <section class="card">
+    <details class="notes" id="notes">
+      <summary>注意書き（平均聴力・マスキング・記号の書き方）</summary>
+      <div id="notesBody">
+      <h3>平均聴力レベル（気導閾値で算出）</h3>
+      <ul>
+        <li>a＝500Hz、b＝1000Hz、c＝2000Hz、d＝4000Hz の閾値</li>
+        <li><b>3分法</b>　<span class="formula">(a ＋ b ＋ c) ÷ 3</span></li>
+        <li><b>4分法</b>　<span class="formula">(a ＋ 2b ＋ c) ÷ 4</span>　…身体障害者手帳（聴覚障害）の認定などで使用</li>
+        <li><b>6分法</b>　<span class="formula">(a ＋ 2b ＋ 2c ＋ d) ÷ 6</span></li>
+        <li>スケールアウトを含む場合は「*」を付ける。扱い（最大出力＋5dBなど）は提出先の規定に従う。</li>
+      </ul>
+      <h3>マスキング（遮蔽）</h3>
+      <ul>
+        <li>目的：検査音が反対耳で聞こえてしまう陰影聴取（クロスヒアリング）を防ぐ。非検査耳に気導受話器で雑音を与える（通常はバンドノイズ）。</li>
+        <li><b>気導</b>：検査耳の気導閾値と非検査耳の骨導閾値の差が <b>40dB以上</b>（両耳間移行減衰量の目安）のときに必要。</li>
+        <li><b>骨導</b>：両耳間移行減衰量はほぼ0dB。原則としてマスキングして測定する（特に気骨導差があるとき）。</li>
+        <li>遮蔽量は<b>プラトー法</b>：雑音を5〜10dBずつ上げても閾値が変わらない範囲（プラトー）で閾値を決める。</li>
+        <li>雑音が強すぎると検査耳に回り込み閾値が上がる（<b>オーバーマスキング</b>）。上げすぎに注意。</li>
+        <li>使用した遮蔽量はマスキング欄（気導/骨導 × 右/左 × 周波数）に記録し、使用したノイズの種類を選ぶ。</li>
+      </ul>
+      <h3>記号の書き方</h3>
+      <ul>
+        <li>右＝<b class="eR">赤</b>、左＝<b class="eL">青</b>。白黒で印刷しても記号の形で区別できるように書く。</li>
+        <li>気導：右耳 <b class="eR">○</b>、左耳 <b class="eL">×</b> で書き、線で結ぶ。</li>
+        <li>骨導：右耳 <b class="eR">⊏</b>（周波数線の左側）、左耳 <b class="eL">⊐</b>（周波数線の右側）で書き、線では結ばない。</li>
+        <li>スケールアウト（最大出力でも反応なし）：最大出力の位置に記号を書き、斜め下向きの矢印を付ける（右は左下 ○↙ ⊏↙、左は右下 ×↘ ⊐↘）。線では結ばない。</li>
+        <li>マスキングして測定した値も同じ記号で書き、遮蔽量をマスキング欄に記録する（△□で区別する場合は設定で切り替え）。</li>
+        <li>記号の中心を周波数線と聴力レベルの交点に合わせる。</li>
+      </ul>
+      <p class="caution">※記号・算出方法は一般的な記載法と現行用紙（RP-64A）の記入のしかたにもとづく。施設の運用・提出先の規定に合わせて確認してください。</p>
+      </div>
+    </details>
+  </section>
+</div>
+
+<dialog id="dMenu"><div class="dbody menu">
+  <div class="dhead"><b>メニュー</b></div>
+  <button data-m="list">記録一覧（この端末に保存した記録）</button>
+  <button data-m="img">画像で保存（PNG）</button>
+  <button data-m="print">印刷 / PDFで保存</button>
+  <button data-m="new">新規作成</button>
+  <button data-m="clear" class="danger">グラフとマスキングを消去</button>
+  <hr>
+  <button data-m="export">バックアップを書き出す（全記録をファイルに）</button>
+  <button data-m="import">バックアップを読み込む</button>
+  <hr>
+  <button data-m="close">閉じる</button>
+</div></dialog>
+
+<dialog id="dList"><div class="dbody">
+  <div class="dhead"><b>保存した記録</b><button class="btn" id="lClose">閉じる</button></div>
+  <input id="lSearch" placeholder="No.・氏名で検索" autocomplete="off">
+  <div id="lItems"></div>
+  <p class="note-s">記録はこの端末のブラウザ内にだけ保存され、外部には送信されません。ブラウザのデータ消去や端末の故障で消えることがあるため、ときどき「バックアップを書き出す」で保存してください。</p>
+</div></dialog>
+
+<input type="file" id="fImport" accept=".json,application/json" hidden>
+<div id="toast"></div>
+<div id="printArea"><div id="printSheet"></div><div id="printNotes"></div></div>
+
+<script>
+(function(){
+'use strict';
+const MAIN=[125,250,500,1000,2000,4000,8000], HALF=[750,1500,3000,6000];
+const DBMIN=-10, DBMAX=130;
+const SER={
+  R_AC:{ear:'R',type:'AC',name:'右気導'},
+  L_AC:{ear:'L',type:'AC',name:'左気導'},
+  R_BC:{ear:'R',type:'BC',name:'右骨導'},
+  L_BC:{ear:'L',type:'BC',name:'左骨導'}
+};
+const KEYS=Object.keys(SER);
+const COL={R:'#d32f2f',L:'#1565c0'};
+const RKEY='audiogram.v1.records', DKEY='audiogram.v1.draft', SKEY='audiogram.v1.settings';
+const M3=[[500,1],[1000,1],[2000,1]], M4=[[500,1],[1000,2],[2000,1]], M6=[[500,1],[1000,2],[2000,2],[4000,1]];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function today(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function lsGet(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+
+/* ---------- データ ---------- */
+function blankRec(){
+  const r={id:null,savedAt:null,no:'',date:today(),name:'',age:'',sex:'',by:'',pts:{},mask:{},noise:'バンドノイズ',
+    sisi:[{f:'',rdb:'',rpct:'',ldb:'',lpct:''},{f:'',rdb:'',rpct:'',ldb:'',lpct:''}],
+    sp:{srtR:'',srtL:'',sdRdb:'',sdRpct:'',sdLdb:'',sdLpct:''},findings:''};
+  KEYS.forEach(k=>{r.pts[k]={};r.mask[k]={};});
+  return r;
+}
+function normalize(src){
+  const r=blankRec();
+  ['id','savedAt','no','date','name','age','sex','by','noise','findings'].forEach(k=>{if(src[k]!=null)r[k]=src[k];});
+  KEYS.forEach(k=>{
+    if(src.pts&&src.pts[k])r.pts[k]=src.pts[k];
+    if(src.mask&&src.mask[k])r.mask[k]=src.mask[k];
+  });
+  if(Array.isArray(src.sisi))src.sisi.slice(0,2).forEach((s,i)=>Object.assign(r.sisi[i],s));
+  if(src.sp)Object.assign(r.sp,src.sp);
+  return r;
+}
+function recHasContent(r){
+  return !!(r.no||r.name||r.age||r.by||r.findings||KEYS.some(k=>Object.keys(r.pts[k]||{}).length||Object.keys(r.mask[k]||{}).length));
+}
+function getPath(o,p){return p.split('.').reduce((a,k)=>a==null?a:a[k],o);}
+function setPath(o,p,v){const ks=p.split('.');const last=ks.pop();const t=ks.reduce((a,k)=>a[k],o);t[last]=v;}
+
+const set=Object.assign({half:false,soMode:'plus5',maskSym:false,leftDash:true,notes:false,pickerCollapsed:window.innerWidth<=600},lsGet(SKEY,{}));
+const st={rec:blankRec(),cur:{ear:'R',type:'AC',m:false,so:false},sel:null,dirty:false};
+let undo=[];
+function snap(){undo.push(JSON.stringify({pts:st.rec.pts,mask:st.rec.mask}));if(undo.length>200)undo.shift();}
+
+let draftTimer=null;
+function saveDraft(){clearTimeout(draftTimer);draftTimer=null;lsSet(DKEY,{rec:st.rec,dirty:st.dirty});}
+function markDirty(){st.dirty=true;drawStatus();clearTimeout(draftTimer);draftTimer=setTimeout(saveDraft,400);}
+
+function curKey(){return st.cur.ear+'_'+st.cur.type;}
+function inputFreqs(){return (set.half?MAIN.concat(HALF):MAIN).slice().sort((a,b)=>a-b);}
+function tableFreqs(){
+  const s=new Set(inputFreqs());
+  KEYS.forEach(k=>{Object.keys(st.rec.pts[k]).forEach(f=>s.add(+f));Object.keys(st.rec.mask[k]).forEach(f=>s.add(+f));});
+  return [...s].sort((a,b)=>a-b);
+}
+
+/* ---------- グラフ(画面と用紙で共通) ---------- */
+const G={l:46,t:40,oct:64,d10:30};
+// 枠は記入範囲(125〜8000Hz, -10〜130dB)の外側に上下左右1マスずつ余白をとる
+const GW=8*G.oct, GH=((DBMAX-DBMIN)/10+2)*G.d10;
+const W=G.l+GW+40, H=G.t+GH+46;
+const X=f=>G.l+(Math.log2(f/125)+1)*G.oct;
+const Y=db=>G.t+(db-DBMIN+10)/10*G.d10;
+
+function sym(k,m,so,x,y,sw,mp){
+  const e=SER[k].ear,t=SER[k].type,c=COL[e];sw=sw||2;mp=mp||'ar';
+  const dx=e==='R'?-1:1;let s='';
+  const masked=m&&set.maskSym;
+  if(t==='AC'){
+    if(e==='R'){
+      s+=masked?`<polygon points="${x},${y-8} ${x-7.5},${y+5.5} ${x+7.5},${y+5.5}" fill="#fff" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round"/>`
+               :`<circle cx="${x}" cy="${y}" r="6.5" fill="#fff" stroke="${c}" stroke-width="${sw}"/>`;
+    }else{
+      s+=masked?`<rect x="${x-6}" y="${y-6}" width="12" height="12" fill="#fff" stroke="${c}" stroke-width="${sw}"/>`
+               :`<path d="M${x-6},${y-6}L${x+6},${y+6}M${x+6},${y-6}L${x-6},${y+6}" stroke="${c}" stroke-width="${sw}" stroke-linecap="round"/>`;
+    }
+    if(so)s+=`<line x1="${x+dx*5}" y1="${y+5}" x2="${x+dx*14}" y2="${y+16}" stroke="${c}" stroke-width="1.8" marker-end="url(#${mp}${e})"/>`;
+  }else{
+    const a=x+dx*4,b=x+dx*10;
+    s+=`<path d="M${a},${y-8}H${b}V${y+8}H${a}" fill="none" stroke="${c}" stroke-width="${sw}"/>`;
+    if(so)s+=`<line x1="${b}" y1="${y+8}" x2="${x+dx*18}" y2="${y+19}" stroke="${c}" stroke-width="1.8" marker-end="url(#${mp}${e})"/>`;
+  }
+  return s;
+}
+function miniSym(k,m,so,w,h){
+  w=w||40;h=h||34;
+  let cx=w/2;const cy=h/2-(so?5:0);
+  if(SER[k].type==='BC')cx+=SER[k].ear==='R'?7:-7;
+  if(so)cx+=SER[k].ear==='R'?5:-5;
+  return `<svg viewBox="0 0 ${w} ${h}">${sym(k,m,so,cx,cy)}</svg>`;
+}
+
+function graphInner(screen,drag,ks){
+  const mp=screen?'ar':'sar';
+  ks=ks||1; // 用紙(縮小表示)では文字と記号を少し大きくする
+  const fz=n=>n*ks;
+  const scaled=(x,y,str)=>ks===1?str:`<g transform="translate(${x},${y}) scale(${ks}) translate(${-x},${-y})">${str}</g>`;
+  let s=`<rect x="${G.l}" y="${G.t}" width="${GW}" height="${GH}" fill="#fff"/>`;
+  if(screen)for(let db=DBMIN-5;db<=DBMAX+5;db+=10)s+=`<line x1="${G.l}" x2="${G.l+GW}" y1="${Y(db)}" y2="${Y(db)}" stroke="#eef0f3" stroke-width="0.8"/>`;
+  for(let db=DBMIN-10;db<=DBMAX+10;db+=10){
+    const y=Y(db),zero=db===0,edge=db<DBMIN||db>DBMAX;
+    if(!edge)s+=`<line x1="${G.l}" x2="${G.l+GW}" y1="${y}" y2="${y}" stroke="${zero?'#333':'#b9bec6'}" stroke-width="${zero?1.4:0.8}"/>`;
+    if(edge)continue;
+    s+=`<text x="${G.l-6}" y="${y+fz(4)}" text-anchor="end" font-size="${fz(11)}" fill="#333">${db}</text>`;
+    s+=`<text x="${G.l+GW+6}" y="${y+fz(4)}" font-size="${fz(11)}" fill="#333">${db}</text>`;
+  }
+  HALF.forEach(f=>{s+=`<line x1="${X(f)}" x2="${X(f)}" y1="${G.t}" y2="${G.t+GH}" stroke="#9aa1ab" stroke-width="0.7" stroke-dasharray="3 3"/>`;});
+  MAIN.forEach(f=>{
+    s+=`<line x1="${X(f)}" x2="${X(f)}" y1="${G.t}" y2="${G.t+GH}" stroke="#8a919b" stroke-width="0.9"/>`;
+    s+=`<text x="${X(f)}" y="${G.t-10}" text-anchor="middle" font-size="${fz(11.5)}" fill="#333">${f}</text>`;
+    s+=`<text x="${X(f)}" y="${G.t+GH+fz(15)}" text-anchor="middle" font-size="${fz(11.5)}" fill="#333">${f}</text>`;
+  });
+  [[500,'(a)'],[1000,'(b)'],[2000,'(c)'],[4000,'(d)']].forEach(a=>{s+=`<text x="${X(a[0])}" y="${G.t+GH+fz(25)}" text-anchor="middle" font-size="${fz(8.5)}" fill="#555">${a[1]}</text>`;});
+  s+=`<text x="${G.l+GW/2}" y="${G.t+GH+fz(38)}" text-anchor="middle" font-size="${fz(13)}" fill="#333" letter-spacing="4">周波数 (Hz)</text>`;
+  '聴力レベル'.split('').forEach((c,i)=>{s+=`<text x="12" y="${G.t+GH/2-fz(56)+i*fz(17)}" text-anchor="middle" font-size="${fz(13)}" fill="#333">${c}</text>`;});
+  s+=`<text x="12" y="${G.t+GH/2+fz(40)}" text-anchor="middle" font-size="${fz(12)}" fill="#333">dB</text>`;
+  s+=`<rect x="${G.l}" y="${G.t}" width="${GW}" height="${GH}" fill="none" stroke="#222" stroke-width="1.4"/>`;
+
+  // 気導の線(スケールアウトの点とは結ばない)
+  ['R_AC','L_AC'].forEach(k=>{
+    const e=SER[k].ear,pts=st.rec.pts[k];
+    const fs=Object.keys(pts).map(Number).sort((a,b)=>a-b);
+    for(let i=0;i<fs.length-1;i++){
+      const p=pts[fs[i]],q=pts[fs[i+1]];
+      if(p.so||q.so)continue;
+      s+=`<line x1="${X(fs[i])}" y1="${Y(p.db)}" x2="${X(fs[i+1])}" y2="${Y(q.db)}" stroke="${COL[e]}" stroke-width="1.6"${e==='L'&&set.leftDash?' stroke-dasharray="6 4"':''}/>`;
+    }
+  });
+  KEYS.forEach(k=>{Object.keys(st.rec.pts[k]).forEach(f=>{const p=st.rec.pts[k][f];s+=scaled(X(+f),Y(p.db),sym(k,p.m,p.so,X(+f),Y(p.db),2,mp));});});
+
+  if(screen){
+    if(st.sel&&st.rec.pts[st.sel.k][st.sel.f]){
+      const sp=st.rec.pts[st.sel.k][st.sel.f];let sx=X(st.sel.f);
+      if(SER[st.sel.k].type==='BC')sx+=SER[st.sel.k].ear==='R'?-7:7;
+      s+=`<circle cx="${sx}" cy="${Y(sp.db)}" r="13" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+    }
+    if(drag){
+      const px=X(drag.f),py=Y(drag.db);
+      s+=`<line x1="${px}" x2="${px}" y1="${G.t}" y2="${G.t+GH}" stroke="#0f766e" stroke-width="1" opacity=".5"/>`;
+      s+=`<line x1="${G.l}" x2="${G.l+GW}" y1="${py}" y2="${py}" stroke="#0f766e" stroke-width="1" opacity=".5"/>`;
+      s+=`<g opacity=".75">${sym(curKey(),st.cur.m,st.cur.so,px,py,2.4)}</g>`;
+      const label=drag.f+'Hz  '+drag.db+'dB'+(st.cur.so?' ↓':'');
+      const lx=Math.min(Math.max(px,G.l+52),G.l+GW-52),ly=py>G.t+60?py-26:py+36;
+      s+=`<rect x="${lx-52}" y="${ly-14}" width="104" height="20" rx="4" fill="#0f766e"/>`;
+      s+=`<text x="${lx}" y="${ly+1}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${label}</text>`;
+    }
+  }
+  return s;
+}
+
+/* ---------- 画面のグラフ入力 ---------- */
+const svg=$('graph');
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+let drag=null;
+function drawGraph(){svg.innerHTML=graphInner(true,drag);}
+function toSvg(ev){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse());}
+function hit(p){
+  let best=null,bd=1e9;
+  inputFreqs().forEach(f=>{const d=Math.abs(X(f)-p.x);if(d<bd){bd=d;best=f;}});
+  let db=Math.round(((p.y-G.t)/G.d10*10+DBMIN-10)/5)*5;
+  db=Math.max(DBMIN,Math.min(DBMAX,db));
+  return {f:best,db:db};
+}
+svg.addEventListener('pointerdown',e=>{
+  if(e.button>0)return;
+  const p=toSvg(e);
+  if(p.x<G.l-16||p.x>G.l+GW+16||p.y<G.t-12||p.y>G.t+GH+12)return;
+  e.preventDefault();
+  try{svg.setPointerCapture(e.pointerId);}catch(_){}
+  drag=hit(p);drawGraph();
+});
+svg.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const h=hit(toSvg(e));
+  if(h.f!==drag.f||h.db!==drag.db){drag=h;drawGraph();}
+});
+svg.addEventListener('pointerup',()=>{if(!drag)return;const h=drag;drag=null;commit(h);});
+svg.addEventListener('pointercancel',()=>{drag=null;drawGraph();});
+
+function commit(h){
+  const k=curKey(),ex=st.rec.pts[k][h.f];
+  if(ex&&ex.db===h.db&&ex.m===st.cur.m&&ex.so===st.cur.so){st.sel={k,f:h.f};renderAll();return;}
+  snap();
+  st.rec.pts[k][h.f]={db:h.db,m:st.cur.m,so:st.cur.so};
+  st.sel={k,f:h.f};
+  markDirty();renderAll();
+}
+
+/* ---------- 入力パネル ---------- */
+document.querySelectorAll('.seg').forEach(seg=>{
+  seg.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const g=seg.dataset.g,v=b.dataset.v;
+    if(g==='ear'||g==='type')st.cur[g]=v;else st.cur[g]=v==='1';
+    drawPicker();
+  });
+});
+function drawPicker(){
+  document.querySelectorAll('.seg').forEach(seg=>{
+    const g=seg.dataset.g;
+    seg.querySelectorAll('button').forEach(b=>{
+      const on=(g==='ear'||g==='type')?st.cur[g]===b.dataset.v:(st.cur[g]===(b.dataset.v==='1'));
+      b.setAttribute('aria-pressed',on?'true':'false');
+    });
+  });
+  // たたみ表示:マスキング・スケールアウト・選択中を小さな印で知らせる
+  const collapsed=!!set.pickerCollapsed;
+  $('picker').classList.toggle('collapsed',collapsed);
+  $('pToggle').setAttribute('aria-expanded',collapsed?'false':'true');
+  $('pChev').textContent=collapsed?'▼ 詳細':'▲ 閉じる';
+  const hasSel=!!(st.sel&&st.rec.pts[st.sel.k][st.sel.f]);
+  $('pBadges').innerHTML=collapsed?(st.cur.m?'<span class="badge m">マスク</span>':'')+(st.cur.so?'<span class="badge">SO</span>':'')+(hasSel?'<span class="badge sel">選択中</span>':''):'';
+  $('nowSym').innerHTML=miniSym(curKey(),st.cur.m,st.cur.so);
+  const t=$('nowText');
+  t.textContent=SER[curKey()].name+(st.cur.m?'（マスキングあり）':'（マスキングなし）')+(st.cur.so?'・スケールアウト':'');
+  t.className='e'+st.cur.ear;
+}
+$('pToggle').addEventListener('click',()=>{set.pickerCollapsed=!set.pickerCollapsed;lsSet(SKEY,set);drawPicker();});
+function drawEdit(){
+  const el=$('edit');
+  const p=st.sel&&st.rec.pts[st.sel.k][st.sel.f];
+  if(!p){el.innerHTML='<div class="empty" style="padding:0;text-align:left">選んだ記号でグラフをタップして記録します。記録した点は選択して修正できます。</div>';return;}
+  const sr=SER[st.sel.k],mv=st.rec.mask[st.sel.k][st.sel.f];
+  el.innerHTML=`<div class="einfo">選択中：<b class="e${sr.ear}">${sr.name}</b>　${st.sel.f}Hz　<b>${p.db}dB</b>${p.m?'　マスキング':''}${p.so?'　スケールアウト':''}</div>`+
+    '<div class="ebtn"><button data-a="up">−5dB</button><button data-a="down">＋5dB</button><button data-a="m">マスク切替</button><button data-a="so">SO切替</button><button data-a="del" class="danger">削除</button></div>'+
+    `<label class="emask">遮蔽量<input id="eMask" inputmode="numeric" value="${mv==null?'':mv}">dB（非検査耳に与えた雑音）</label>`;
+}
+$('edit').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!st.sel)return;
+  const p=st.rec.pts[st.sel.k][st.sel.f];if(!p)return;
+  snap();
+  const a=b.dataset.a;
+  if(a==='up')p.db=Math.max(DBMIN,p.db-5);
+  else if(a==='down')p.db=Math.min(DBMAX,p.db+5);
+  else if(a==='m')p.m=!p.m;
+  else if(a==='so')p.so=!p.so;
+  else if(a==='del'){delete st.rec.pts[st.sel.k][st.sel.f];st.sel=null;}
+  markDirty();renderAll();
+});
+function parseNum(v){
+  v=String(v).replace(/[０-９－]/g,c=>c==='－'?'-':String.fromCharCode(c.charCodeAt(0)-0xFEE0)).trim();
+  if(v==='')return null;const n=parseInt(v,10);return isNaN(n)?undefined:n;
+}
+function setMask(k,f,raw){
+  const n=parseNum(raw);if(n===undefined)return false;
+  snap();
+  if(n===null)delete st.rec.mask[k][f];else st.rec.mask[k][f]=n;
+  markDirty();return true;
+}
+$('edit').addEventListener('change',e=>{
+  if(e.target.id!=='eMask'||!st.sel)return;
+  setMask(st.sel.k,st.sel.f,e.target.value);
+  const v=st.rec.mask[st.sel.k][st.sel.f];e.target.value=v==null?'':v;
+  drawTable();
+});
+
+/* ---------- 表 ---------- */
+function drawTable(){
+  const fs=tableFreqs();
+  let h=`<thead><tr><th>周波数 (Hz)</th>${fs.map(f=>`<th>${f}</th>`).join('')}</tr></thead><tbody>`;
+  KEYS.forEach(k=>{
+    const sr=SER[k];
+    h+=`<tr><th><span class="symth">${miniSym(k,false,false,40,34)}<span class="e${sr.ear}">${sr.name}</span></span></th>`;
+    fs.forEach(f=>{
+      const p=st.rec.pts[k][f],sel=st.sel&&st.sel.k===k&&st.sel.f===f;
+      const txt=p?p.db+(p.so?'↓':'')+(p.m?'<sup>M</sup>':''):'';
+      h+=`<td class="cw"><button class="cell${sel?' sel':''} e${sr.ear}" data-k="${k}" data-f="${f}">${txt}</button></td>`;
+    });
+    h+='</tr>';
+  });
+  h+=`<tr class="subhead"><th colspan="${fs.length+1}">マスキング（遮蔽量 dB）</th></tr>`;
+  [['R_AC','気導 右'],['L_AC','気導 左'],['R_BC','骨導 右'],['L_BC','骨導 左']].forEach(([k,label])=>{
+    h+=`<tr><th class="e${SER[k].ear}">${label}</th>`;
+    fs.forEach(f=>{
+      const v=st.rec.mask[k][f];
+      h+=`<td class="cw${SER[k].type==='BC'&&f===125?' gray':''}"><input class="mk" inputmode="numeric" data-k="${k}" data-f="${f}" value="${v==null?'':v}" aria-label="${label} ${f}Hz 遮蔽量"></td>`;
+    });
+    h+='</tr>';
+  });
+  $('tbl').innerHTML=h+'</tbody>';
+}
+$('tbl').addEventListener('click',e=>{
+  const b=e.target.closest('button.cell');if(!b)return;
+  const k=b.dataset.k,f=+b.dataset.f;
+  if(st.rec.pts[k][f])st.sel={k,f};
+  else{st.cur.ear=SER[k].ear;st.cur.type=SER[k].type;st.sel=null;}
+  renderAll();
+});
+$('tbl').addEventListener('change',e=>{
+  const t=e.target;if(!t.classList.contains('mk'))return;
+  setMask(t.dataset.k,+t.dataset.f,t.value);
+  const v=st.rec.mask[t.dataset.k][t.dataset.f];t.value=v==null?'':v;
+  if(document.activeElement!==$('eMask'))drawEdit();
+});
+
+/* ---------- 平均聴力 ---------- */
+function avg(k,w){
+  let sum=0,ws=0,so=false;
+  for(const [f,wt] of w){
+    const p=st.rec.pts[k][f];if(!p)return null;
+    sum+=(p.db+(p.so&&set.soMode==='plus5'?5:0))*wt;ws+=wt;so=so||p.so;
+  }
+  return {v:sum/ws,so};
+}
+const fmtAvg=r=>r?(Math.round(r.v*10)/10).toFixed(1)+(r.so?' *':''):'';
+function anySoInAvg(){return ['R_AC','L_AC'].some(k=>[M3,M4,M6].some(w=>{const r=avg(k,w);return r&&r.so;}));}
+function drawAvg(){
+  $('avgBody').innerHTML=['R_AC','L_AC'].map(k=>{
+    const sr=SER[k];
+    return `<tr><th class="e${sr.ear}">${sr.ear==='R'?'右':'左'}</th>`+[M3,M4,M6].map(w=>{const r=avg(k,w);return `<td>${r?fmtAvg(r):'<span class="na">—</span>'}</td>`;}).join('')+'</tr>';
+  }).join('');
+  $('avgNote').textContent='単位 dB。500/1000/2000(/4000)Hzがそろうと計算します。'+(anySoInAvg()?'* スケールアウトを含む（'+(set.soMode==='plus5'?'最大出力＋5dBで計算':'記録値のまま計算')+'）。':'');
+}
+
+/* ---------- 凡例 ---------- */
+function drawLegend(){
+  const items=[['R_AC',0,0,'右気導 ○'],['L_AC',0,0,'左気導 ×']];
+  if(set.maskSym)items.push(['R_AC',1,0,'右気導 マスキング △'],['L_AC',1,0,'左気導 マスキング □']);
+  items.push(['R_BC',0,0,'右骨導 ⊏'],['L_BC',0,0,'左骨導 ⊐'],['R_AC',0,1,'右 スケールアウト'],['L_AC',0,1,'左 スケールアウト'],['R_BC',0,1,'右骨導 スケールアウト'],['L_BC',0,1,'左骨導 スケールアウト']);
+  let h=items.map(it=>`<div>${miniSym(it[0],!!it[1],!!it[2])}<span class="e${SER[it[0]].ear}">${it[3]}</span></div>`).join('');
+  h+=`<div class="lines"><svg viewBox="0 0 44 30"><line x1="2" y1="15" x2="42" y2="15" stroke="${COL.R}" stroke-width="1.8"/></svg><span class="eR">右気導 実線</span></div>`;
+  h+=`<div class="lines"><svg viewBox="0 0 44 30"><line x1="2" y1="15" x2="42" y2="15" stroke="${COL.L}" stroke-width="1.8"${set.leftDash?' stroke-dasharray="6 4"':''}/></svg><span class="eL">左気導 ${set.leftDash?'破線':'実線'}</span></div>`;
+  $('legend').innerHTML=h;
+}
+
+/* ---------- 状態表示 ---------- */
+function fmtDT(iso){if(!iso)return '';const d=new Date(iso),p=n=>String(n).padStart(2,'0');return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;}
+function drawStatus(){
+  const el=$('status');
+  if(!st.rec.id){el.textContent=st.dirty?'新規・未保存':'新規';el.className='status'+(st.dirty?' dirty':'');}
+  else if(st.dirty){el.textContent='未保存の変更あり';el.className='status dirty';}
+  else{el.textContent='保存済み '+fmtDT(st.rec.savedAt);el.className='status saved';}
+}
+function fillForm(){
+  document.querySelectorAll('[data-b]').forEach(el=>{const v=getPath(st.rec,el.dataset.b);el.value=v==null?'':v;});
+}
+function renderAll(){drawGraph();drawPicker();drawEdit();drawTable();drawAvg();drawStatus();}
+
+function onBind(e){
+  const el=e.target;if(!el.dataset||!el.dataset.b)return;
+  if(getPath(st.rec,el.dataset.b)===el.value)return;
+  setPath(st.rec,el.dataset.b,el.value);markDirty();
+}
+document.addEventListener('input',onBind);
+document.addEventListener('change',onBind);
+
+let toastTimer=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* ---------- 用紙レイアウト(印刷・画像共通) ---------- */
+function T(x,y,str,o){
+  o=o||{};
+  return `<text x="${x}" y="${y}" font-size="${o.fs||3.2}"${o.a?` text-anchor="${o.a}"`:''}${o.w?' font-weight="700"':''} fill="${o.c||'#111'}"${o.ls?` letter-spacing="${o.ls}"`:''}>${esc(str)}</text>`;
+}
+function Ln(x1,y1,x2,y2,o){o=o||{};return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.c||'#222'}" stroke-width="${o.sw||0.25}"${o.d?` stroke-dasharray="${o.d}"`:''}/>`;}
+function Rc(x,y,w,h,o){o=o||{};return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.f||'none'}" stroke="${o.c||'#222'}" stroke-width="${o.sw||0.25}"/>`;}
+function wrapText(str,max){
+  const out=[];
+  String(str||'').split(/\r?\n/).forEach(line=>{
+    let cur='',u=0;
+    for(const ch of line){const w=/[\x20-\x7e]/.test(ch)?0.55:1;if(u+w>max){out.push(cur);cur='';u=0;}cur+=ch;u+=w;}
+    out.push(cur);
+  });
+  while(out.length&&out[out.length-1]==='')out.pop();
+  return out;
+}
+
+function renderSheet(wAttr,hAttr){
+  const r=st.rec;
+  let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="${wAttr}" height="${hAttr}" font-family="'Yu Gothic','YuGothic','Meiryo','Hiragino Sans','Noto Sans JP',sans-serif">`;
+  o+='<defs><marker id="sarR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d32f2f"/></marker>'+
+     '<marker id="sarL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1565c0"/></marker></defs>';
+  o+='<rect width="210" height="297" fill="#fff"/>';
+  // 見出し
+  o+=T(105,16,'オージオグラム',{fs:6.2,a:'middle',ls:3});
+  o+=Ln(74,18.5,137,18.5,{sw:0.35});
+  // 1行目:No. と日付
+  o+=T(20,28,'No.',{fs:3.4})+T(29,28,r.no,{fs:3.6});
+  const dm=/^(\d{4})-(\d{2})-(\d{2})$/.exec(r.date||'');
+  o+=T(152,28,dm?dm[1]:'',{fs:3.6,a:'end'})+T(154,28,'年',{fs:3.4});
+  o+=T(169,28,dm?String(+dm[2]):'',{fs:3.6,a:'end'})+T(171,28,'月',{fs:3.4});
+  o+=T(185,28,dm?String(+dm[3]):'',{fs:3.6,a:'end'})+T(187,28,'日',{fs:3.4});
+  o+=Ln(20,30,190,30,{sw:0.35});
+  // 2行目:氏名・年齢・性別・測定者
+  o+=T(20,39.5,'氏　名',{fs:3.4})+T(36,39.5,r.name,{fs:4});
+  o+=T(100,39.5,'(',{fs:3.4})+T(109,39.5,r.age,{fs:3.6,a:'middle'})+T(114,39.5,'才)',{fs:3.4});
+  [['男',126],['女',135]].forEach(([s,x])=>{
+    o+=T(x,39.5,s,{fs:3.4});
+    if(r.sex===s)o+=`<circle cx="${x+1.7}" cy="38.3" r="2.7" fill="none" stroke="#111" stroke-width="0.3"/>`;
+  });
+  o+=T(146,39.5,'測定者',{fs:3.4})+T(161,39.5,r.by,{fs:3.6});
+  o+=Ln(20,41.5,190,41.5,{sw:0.35});
+  // グラフ
+  o+=`<g transform="translate(13,46) scale(0.205)">${graphInner(false,null,1.25)}</g>`;
+  // 平均聴力レベル
+  const px=140;
+  o+=T(px,56,'平均聴力レベル',{fs:3.4});
+  [['3分法','a＋b＋c','3',M3],['4分法','a＋2b＋c','4',M4],['6分法','a＋2b＋2c＋d','6',M6]].forEach(([lab,num,den,w],i)=>{
+    const yb=60+i*33;
+    o+=T(px,yb+4,lab,{fs:3.3});
+    o+=T(px+1,yb+8.5,num,{fs:3});
+    o+=Ln(px,yb+9.8,px+(i===2?30:22),yb+9.8);
+    o+=T(px+(i===2?15:11),yb+13.3,den,{fs:3,a:'middle'});
+    o+=Rc(px,yb+15,50,14,{sw:0.3})+Ln(px,yb+22,px+50,yb+22)+Ln(px+9,yb+15,px+9,yb+29);
+    [['右','R_AC',yb+20.2],['左','L_AC',yb+27.2]].forEach(([ear,k,ty])=>{
+      o+=T(px+4.5,ty,ear,{fs:3.3,a:'middle',c:k==='R_AC'?COL.R:COL.L});
+      o+=T(px+39,ty,fmtAvg(avg(k,w)),{fs:3.6,a:'end',w:1});
+      o+=T(px+47,ty,'dB',{fs:3.1,a:'end'});
+    });
+  });
+  if(anySoInAvg())o+=T(px,162,'* スケールアウトを含む',{fs:2.5})+T(px,165.5,set.soMode==='plus5'?'（最大出力＋5dBで計算）':'（記録値のまま計算）',{fs:2.5});
+
+  // マスキング表
+  const my=182.5,mx=20,cw=16,fx=41,nx=fx+cw*7;
+  o+=T(20,180,'マスキング',{fs:3.4});
+  o+=Rc(mx,my,170,35,{sw:0.35});
+  o+=Ln(mx,my+9,190,my+9,{sw:0.3});
+  for(let i=1;i<4;i++)o+=Ln(i===2?mx:34,my+9+i*6.5,190-37,my+9+i*6.5);
+  o+=Ln(34,my+9,34,my+35)+Ln(fx,my,fx,my+35);
+  for(let i=1;i<=7;i++)o+=Ln(fx+cw*i,my,fx+cw*i,my+35);
+  o+=T((mx+fx)/2,my+6,'周波数',{fs:3.2,a:'middle'});
+  o+=T(27,my+9+8.6,'気導',{fs:3.2,a:'middle'})+T(27,my+9+21.6,'骨導',{fs:3.2,a:'middle'});
+  ['右','左','右','左'].forEach((s,i)=>{o+=T(37.5,my+9+i*6.5+4.6,s,{fs:3,a:'middle'});});
+  o+=Rc(fx+0.12,my+9+13+0.12,cw-0.24,6.26,{f:'#d4d4d4',c:'none'})+Rc(fx+0.12,my+9+19.5+0.12,cw-0.24,6.26,{f:'#d4d4d4',c:'none'});
+  const cols=[[125],[250],[500,750],[1000,1500],[2000,3000],[4000,6000],[8000]];
+  const mrows=['R_AC','L_AC','R_BC','L_BC'];
+  cols.forEach((c,i)=>{
+    const x=fx+cw*i;
+    if(c.length===1)o+=T(x+cw/2,my+6,c[0],{fs:3.1,a:'middle'});
+    else{
+      o+=T(x+1,my+3.4,c[0],{fs:2.5})+T(x+cw-1,my+8,c[1],{fs:2.5,a:'end'});
+      o+=Ln(x,my+9,x+cw,my,{d:'0.8 0.6',sw:0.2});
+      for(let j=0;j<4;j++)o+=Ln(x,my+9+(j+1)*6.5,x+cw,my+9+j*6.5,{d:'0.8 0.6',sw:0.2});
+    }
+    mrows.forEach((k,j)=>{
+      const yt=my+9+j*6.5;
+      const a=st.rec.mask[k][c[0]],b=c[1]?st.rec.mask[k][c[1]]:null;
+      if(c.length===1){if(a!=null)o+=T(x+cw/2,yt+4.6,a,{fs:3.1,a:'middle'});}
+      else{
+        if(a!=null)o+=T(x+1.2,yt+3,a,{fs:2.7});
+        if(b!=null)o+=T(x+cw-1.2,yt+6,b,{fs:2.7,a:'end'});
+      }
+    });
+  });
+  o+=T(nx+18.5,my+6,'マスキングノイズ',{fs:3.1,a:'middle'});
+  ['バンドノイズ','ウエイトノイズ','ホワイトノイズ'].forEach((n,i)=>{
+    const ty=my+9+6.5+i*7.5;
+    o+=T(nx+18.5,ty,n,{fs:3,a:'middle'});
+    if(r.noise===n)o+=`<rect x="${nx+5}" y="${ty-3.6}" width="27" height="5" rx="2.5" fill="none" stroke="#111" stroke-width="0.3"/>`;
+  });
+
+  // SISI検査
+  const sy=227.5;
+  o+=T(20,225,'SISI検査',{fs:3.4});
+  o+=Rc(20,sy,85,21,{sw:0.35})+Ln(20,sy+7,105,sy+7)+Ln(20,sy+14,105,sy+14)+Ln(48,sy,48,sy+21)+Ln(76.5,sy,76.5,sy+21);
+  o+=T(34,sy+5,'周　波　数',{fs:3,a:'middle'})+T(62.25,sy+5,'右',{fs:3.2,a:'middle'})+T(90.75,sy+5,'左',{fs:3.2,a:'middle'});
+  r.sisi.forEach((s,i)=>{
+    const ty=sy+7*(i+1)+5;
+    o+=T(41,ty,s.f,{fs:3.1,a:'end'})+T(46.5,ty,'Hz',{fs:2.8,a:'end'});
+    [[48,s.rdb,s.rpct],[76.5,s.ldb,s.lpct]].forEach(([x,db,pc])=>{
+      o+=T(x+9,ty,db,{fs:3.1,a:'end'})+T(x+10,ty,'dB',{fs:2.6})+T(x+23,ty,pc,{fs:3.1,a:'end'})+T(x+24,ty,'%',{fs:2.6});
+    });
+  });
+  // 語音検査
+  o+=T(112,225,'語音検査',{fs:3.4});
+  o+=Rc(112,sy,78,21,{sw:0.35})+Ln(112,sy+7,190,sy+7)+Ln(112,sy+14,190,sy+14)+Ln(138,sy,138,sy+21)+Ln(164,sy,164,sy+21);
+  o+=T(151,sy+5,'右',{fs:3.2,a:'middle'})+T(177,sy+5,'左',{fs:3.2,a:'middle'});
+  o+=T(125,sy+12,'語音聴取閾値',{fs:2.9,a:'middle'})+T(125,sy+19,'語 音 弁 別 能',{fs:2.9,a:'middle'});
+  [[138,r.sp.srtR,'50',r.sp.sdRdb,r.sp.sdRpct],[164,r.sp.srtL,'50',r.sp.sdLdb,r.sp.sdLpct]].forEach(([x,srt,f50,sdb,spc])=>{
+    o+=T(x+8,sy+12,srt,{fs:3.1,a:'end'})+T(x+9,sy+12,'dB',{fs:2.6})+T(x+21,sy+12,f50,{fs:2.9,a:'end'})+T(x+21.3,sy+12,'%',{fs:2.6});
+    o+=T(x+8,sy+19,sdb,{fs:3.1,a:'end'})+T(x+9,sy+19,'dB',{fs:2.6})+T(x+21,sy+19,spc,{fs:3.1,a:'end'})+T(x+21.3,sy+19,'%',{fs:2.6});
+  });
+  // 所見(点線3行)
+  const fl=wrapText(r.findings,55);
+  [256,263,270].forEach((y,i)=>{
+    o+=Ln(20,y,190,y,{d:'0.6 0.8',sw:0.2,c:'#555'});
+    let s=fl[i]||'';if(i===2&&fl.length>3)s=s.slice(0,-1)+'…';
+    if(s)o+=T(21,y-1.3,s,{fs:3});
+  });
+  // 記入のしかた
+  o+=Ln(20,274.5,190,274.5,{sw:0.35});
+  o+=T(20,279,'●オージオグラムの記入のしかた',{fs:2.7});
+  o+=T(23,283.5,'気導：右耳○記号、左耳×記号であらわし線で結ぶ。スケールアウトは○↙または×↘であらわし線では結ばない。',{fs:2.6});
+  o+=T(23,288,'骨導：右耳⊏記号、左耳⊐記号であらわし線では結ばない。スケールアウトは⊏↙または⊐↘であらわす。',{fs:2.6});
+  if(set.maskSym)o+=T(23,292.5,'マスキングした気導は右耳△記号、左耳□記号であらわす。遮蔽量はマスキング欄に記入する。',{fs:2.6});
+  else o+=T(23,292.5,'マスキングして測定した値も同じ記号であらわし、遮蔽量をマスキング欄に記入する。',{fs:2.6});
+  return o+'</svg>';
+}
+
+/* ---------- 保存・一覧 ---------- */
+function newId(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function saveRec(){
+  const r=st.rec;
+  if(!recHasContent(r)){toast('入力がありません');return;}
+  if(!r.id)r.id=newId();
+  r.savedAt=new Date().toISOString();
+  const list=lsGet(RKEY,[]);
+  const copy=JSON.parse(JSON.stringify(r));
+  const i=list.findIndex(x=>x.id===r.id);
+  if(i>=0)list[i]=copy;else list.push(copy);
+  if(!lsSet(RKEY,list)){alert('保存できませんでした（容量不足など）。バックアップを書き出してから、不要な記録を削除してください。');return;}
+  st.dirty=false;saveDraft();drawStatus();toast('この端末に保存しました');
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+}
+function fmtDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?`${m[1]}/${m[2]}/${m[3]}`:'';}
+function renderList(){
+  const q=$('lSearch').value.trim();
+  const list=lsGet(RKEY,[]).filter(r=>!q||((r.no||'')+' '+(r.name||'')).includes(q))
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.savedAt||'').localeCompare(a.savedAt||''));
+  $('lItems').innerHTML=list.length?list.map(r=>`<div class="litem${r.id===st.rec.id?' cur':''}"><div class="lmain"><b>${esc(r.name||'（氏名なし）')}</b><span>${esc(fmtDate(r.date))}　No.${esc(r.no||'-')}　${esc(r.age?r.age+'才':'')} ${esc(r.sex||'')}</span></div><button data-open="${esc(r.id)}">開く</button><button class="danger" data-del="${esc(r.id)}">削除</button></div>`).join('')
+    :'<p class="empty">保存した記録はありません</p>';
+}
+function confirmDiscard(){return !st.dirty||!recHasContent(st.rec)||confirm('今の入力は保存されていません。保存せずに切り替えますか？');}
+function loadRec(r){
+  st.rec=normalize(r);st.dirty=false;st.sel=null;undo=[];
+  fillForm();renderAll();saveDraft();window.scrollTo(0,0);
+}
+function openList(){$('lSearch').value='';renderList();$('dList').showModal();}
+$('lSearch').addEventListener('input',renderList);
+$('lClose').addEventListener('click',()=>$('dList').close());
+$('lItems').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const list=lsGet(RKEY,[]);
+  if(b.dataset.open){
+    const r=list.find(x=>x.id===b.dataset.open);if(!r)return;
+    if(!confirmDiscard())return;
+    loadRec(r);$('dList').close();toast('記録を開きました');
+  }else if(b.dataset.del){
+    const r=list.find(x=>x.id===b.dataset.del);if(!r)return;
+    if(!confirm(`${r.name||'（氏名なし）'}　${fmtDate(r.date)} の記録を削除します。元に戻せません。よろしいですか？`))return;
+    lsSet(RKEY,list.filter(x=>x.id!==r.id));
+    if(st.rec.id===r.id){st.rec.id=null;st.rec.savedAt=null;st.dirty=true;saveDraft();drawStatus();}
+    renderList();
+  }
+});
+
+/* ---------- ファイル出力 ---------- */
+function safeName(s){return String(s||'').replace(/[\\/:*?"<>|\s]+/g,'_');}
+function baseName(){return 'audiogram_'+(st.rec.no?safeName(st.rec.no)+'_':'')+(st.rec.date||today()).replace(/-/g,'');}
+async function deliver(blob,name){
+  const coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+  if(coarse&&navigator.canShare&&window.File){
+    const file=new File([blob],name,{type:blob.type});
+    if(navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file]});return;}
+      catch(e){if(e&&e.name==='AbortError')return;}
+    }
+  }
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function saveImage(){
+  const PW=1654,PH=2339; // A4 200dpi
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement('canvas');c.width=PW;c.height=PH;
+    const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,PW,PH);ctx.drawImage(img,0,0,PW,PH);
+    c.toBlob(b=>{if(!b){alert('画像の作成に失敗しました');return;}deliver(b,baseName()+'.png');},'image/png');
+  };
+  img.onerror=()=>alert('画像の作成に失敗しました');
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(renderSheet(PW,PH));
+}
+function preparePrint(){
+  $('printSheet').innerHTML=renderSheet('210mm','296mm');
+  $('printNotes').innerHTML=set.notes?'<h2>注意書き（平均聴力・マスキング・記号の書き方）</h2>'+$('notesBody').innerHTML:'';
+}
+function doPrint(){preparePrint();window.print();}
+window.addEventListener('beforeprint',preparePrint);
+
+function exportBackup(){
+  const list=lsGet(RKEY,[]);
+  if(!list.length){toast('保存した記録がありません');return;}
+  const data={app:'audiogram',version:1,exportedAt:new Date().toISOString(),records:list};
+  deliver(new Blob([JSON.stringify(data)],{type:'application/json'}),'audiogram_backup_'+today().replace(/-/g,'')+'.json');
+}
+$('fImport').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    let recs;
+    try{const d=JSON.parse(rd.result);recs=Array.isArray(d)?d:d.records;}catch(_){recs=null;}
+    if(!Array.isArray(recs)){alert('バックアップファイルとして読み込めませんでした');return;}
+    const list=lsGet(RKEY,[]);let add=0,upd=0;
+    recs.forEach(x=>{
+      if(!x||!x.id)return;
+      const r=normalize(x);const i=list.findIndex(y=>y.id===r.id);
+      if(i<0){list.push(r);add++;}
+      else if((r.savedAt||'')>(list[i].savedAt||'')){list[i]=r;upd++;}
+    });
+    if(!lsSet(RKEY,list)){alert('保存できませんでした（容量不足など）');return;}
+    toast(`読み込みました（追加 ${add} 件・更新 ${upd} 件）`);
+  };
+  rd.readAsText(f);
+});
+
+/* ---------- ツールバー・メニュー ---------- */
+$('bUndo').addEventListener('click',()=>{
+  if(!undo.length){toast('元に戻す操作はありません');return;}
+  const s=JSON.parse(undo.pop());st.rec.pts=s.pts;st.rec.mask=s.mask;
+  if(st.sel&&!st.rec.pts[st.sel.k][st.sel.f])st.sel=null;
+  markDirty();renderAll();
+});
+$('bSave').addEventListener('click',saveRec);
+$('bList').addEventListener('click',openList);
+$('bImg').addEventListener('click',saveImage);
+$('bPrint').addEventListener('click',doPrint);
+$('bMenu').addEventListener('click',()=>$('dMenu').showModal());
+$('dMenu').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-m]');
+  if(!b){if(e.target===$('dMenu'))$('dMenu').close();return;}
+  const m=b.dataset.m;$('dMenu').close();
+  if(m==='list')openList();
+  else if(m==='img')saveImage();
+  else if(m==='print')doPrint();
+  else if(m==='new'){
+    if(!confirmDiscard())return;
+    st.rec=blankRec();st.dirty=false;st.sel=null;undo=[];fillForm();renderAll();saveDraft();window.scrollTo(0,0);toast('新しい記録を作成しました');
+  }
+  else if(m==='clear'){
+    if(!confirm('グラフとマスキングの入力をすべて消去します。よろしいですか？'))return;
+    snap();KEYS.forEach(k=>{st.rec.pts[k]={};st.rec.mask[k]={};});st.sel=null;markDirty();renderAll();
+  }
+  else if(m==='export')exportBackup();
+  else if(m==='import')$('fImport').click();
+});
+$('dList').addEventListener('click',e=>{if(e.target===$('dList'))$('dList').close();});
+
+function bindSetting(id,key,isCheck){
+  const el=$(id);el[isCheck?'checked':'value']=set[key];
+  el.addEventListener('change',()=>{set[key]=isCheck?el.checked:el.value;lsSet(SKEY,set);drawLegend();renderAll();});
+}
+bindSetting('sHalf','half',true);
+bindSetting('sMaskSym','maskSym',true);
+bindSetting('sLeftDash','leftDash',true);
+bindSetting('sSo','soMode',false);
+bindSetting('sNotes','notes',true);
+
+window.addEventListener('pagehide',()=>{if(draftTimer)saveDraft();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&draftTimer)saveDraft();});
+
+/* ---------- 起動 ---------- */
+const draft=lsGet(DKEY,null);
+if(draft&&draft.rec){
+  const r=normalize(draft.rec);
+  if(recHasContent(r)){st.rec=r;st.dirty=!!draft.dirty;setTimeout(()=>toast('前回の入力内容を復元しました'),300);}
+}
+fillForm();drawLegend();renderAll();
+
+// HTTPSで公開したときだけ、オフラインでも開けるようにする(file:// では何もしない)
+if(location.protocol==='https:'&&'serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+})();
+</script>
+</body>
+</html>
