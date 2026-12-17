@@ -351,6 +351,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
   <button data-m="export">バックアップを書き出す（全記録をファイルに）</button>
   <button data-m="import">バックアップを読み込む</button>
   <hr>
+  <button data-m="help">使い方（説明書）</button>
   <button data-m="close">閉じる</button>
 </div></dialog>
 
@@ -998,6 +999,7 @@ $('dMenu').addEventListener('click',e=>{
   }
   else if(m==='export')exportBackup();
   else if(m==='import')$('fImport').click();
+  else if(m==='help'){saveDraft();location.href='manual.html';}
 });
 $('dList').addEventListener('click',e=>{if(e.target===$('dList'))$('dList').close();});
 

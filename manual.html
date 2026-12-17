@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>オージオグラム記録 使い方</title>
+<style>
+:root{--R:#d32f2f;--L:#1565c0;--ink:#1f2933;--muted:#5b6575;--line:#d9dee5;--bg:#f3f5f7;--accent:#0f766e;--mark:#e11d48}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.75;-webkit-text-size-adjust:100%;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.top a.back{display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;text-decoration:none;font-size:14px}
+.top b{font-size:15px}
+main{max-width:860px;margin:0 auto;padding:16px 16px 60px}
+.cover{display:flex;align-items:center;gap:14px;margin:8px 0 18px}
+.cover img{width:64px;height:64px;border-radius:14px}
+h1{font-size:24px;margin:0;line-height:1.3}
+.cover p{margin:2px 0 0;color:var(--muted);font-size:14px}
+h2{font-size:19px;margin:36px 0 10px;padding:6px 10px;background:#fff;border-left:6px solid var(--accent);border-radius:4px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:6px 0}
+.toc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+.toc ol{margin:4px 0;padding-left:1.4em}
+.toc a{color:var(--accent);text-decoration:none}
+ol.steps{padding-left:1.4em}
+ol.steps>li{margin:6px 0}
+.num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--mark);color:#fff;font-size:12px;font-weight:700;vertical-align:1px;margin-right:2px}
+.btnlike{display:inline-block;padding:0 7px;border:1px solid #b9c0ca;border-radius:6px;background:#fff;font-weight:700;font-size:.92em;white-space:nowrap}
+.fig{display:flex;gap:18px;align-items:flex-start;margin:12px 0}
+.fig figure{flex:none;margin:0}
+.fig .desc{flex:1;min-width:0}
+figure{margin:12px 0;text-align:center}
+figure img{display:block;margin:0 auto;border:1px solid var(--line);border-radius:10px;background:#fff;max-width:100%;height:auto}
+figure img.phone{width:300px}
+figure img.wide{width:100%}
+figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+.box{border-radius:10px;padding:10px 14px;margin:12px 0;font-size:15px}
+.box.warn{background:#fff4e5;border:1px solid #f5c88b}
+.box.info{background:#e7f6f3;border:1px solid #9fd6cc}
+.box b.t{display:block;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f7f8fa;white-space:nowrap}
+.eR{color:var(--R);font-weight:700}.eL{color:var(--L);font-weight:700}
+.url{font-family:Consolas,Menlo,monospace;background:#fff;border:1px dashed var(--accent);padding:2px 6px;border-radius:6px;word-break:break-all}
+dl.faq dt{font-weight:700;margin-top:14px}
+dl.faq dt::before{content:"Q. ";color:var(--accent)}
+dl.faq dd{margin:2px 0 0 1.4em}
+@media (max-width:640px){
+  main{padding:12px 12px 48px}
+  h1{font-size:20px}
+  h2{font-size:17px}
+  .fig{flex-direction:column;align-items:stretch}
+  figure img.phone{width:min(300px,86vw)}
+}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+  body{background:#fff;font-size:10pt;line-height:1.6}
+  .top,.noprint{display:none!important}
+  main{max-width:none;padding:0}
+  h2{break-after:avoid;background:none;border-left-width:4px;margin-top:6mm}
+  h3{break-after:avoid}
+  figure,.fig,.box,table{break-inside:avoid}
+  figure img.phone{width:62mm}
+  figure img.wide{width:150mm}
+  .fig{gap:6mm}
+  a{color:inherit;text-decoration:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="top"><a class="back" href="./">← アプリに戻る</a><b>使い方</b></div>
+<main>
+  <div class="cover">
+    <img src="icon-192.png" alt="">
+    <div>
+      <h1>オージオグラム記録アプリ<br>使い方</h1>
+      <p>純音聴力検査の結果を、iPhone・iPad で記録・保存・印刷するためのアプリです。</p>
+    </div>
+  </div>
+
+  <div class="box info"><b class="t">このアプリの特徴</b>
+    これまで手書きしていたオージオグラム用紙（RION RP-64A）と同じ形で記録できます。平均聴力レベル（3分法・4分法・6分法）は自動で計算されます。記録は<b>その端末の中だけ</b>に保存され、インターネットに送られることはありません。
+  </div>
+
+  <nav class="toc noprint">
+    <b>もくじ</b>
+    <ol>
+      <li><a href="#setup">はじめに（最初の1回だけ）</a></li>
+      <li><a href="#screen">画面の見かた</a></li>
+      <li><a href="#input">検査結果を記入する</a></li>
+      <li><a href="#fix">記入した点を直す</a></li>
+      <li><a href="#tables">マスキング・SISI・語音検査・所見</a></li>
+      <li><a href="#avg">平均聴力レベル</a></li>
+      <li><a href="#save">保存する・記録を呼び出す</a></li>
+      <li><a href="#output">印刷する・画像で保存する</a></li>
+      <li><a href="#backup">バックアップ（機種変更・故障に備える）</a></li>
+      <li><a href="#settings">設定</a></li>
+      <li><a href="#faq">困ったとき</a></li>
+      <li><a href="#privacy">個人情報の取り扱い</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="setup">1. はじめに（最初の1回だけ）</h2>
+  <p>アプリを<b>ホーム画面に追加</b>してから使います。追加すると、ほかのアプリと同じようにアイコンから開けます。電波のない場所でも使えます。</p>
+  <p>アプリのアドレス：<span class="url" id="appUrl">（院内で案内されたアドレス）</span></p>
+
+  <h3>iPhone・iPad の場合</h3>
+  <ol class="steps">
+    <li><b>Safari</b> で上のアドレスを開きます。</li>
+    <li>画面下（iPad は右上）の<b>共有ボタン</b>（四角から上向きの矢印が出たマーク）を押します。</li>
+    <li>一覧を下にスクロールして<b>「ホーム画面に追加」</b>を押し、右上の<b>「追加」</b>を押します。</li>
+    <li>ホーム画面に「オージオグラム」のアイコンができます。</li>
+  </ol>
+  <h3>Android の場合</h3>
+  <ol class="steps">
+    <li><b>Chrome</b> で上のアドレスを開きます。</li>
+    <li>右上の<b>「︙」</b>を押し、<b>「ホーム画面に追加」</b>または<b>「アプリをインストール」</b>を押します。</li>
+  </ol>
+
+  <div class="box warn"><b class="t">⚠ 必ずホーム画面のアイコンから開いてください</b>
+    iPhone・iPad では、Safari で開いたときとアイコンから開いたときで、<b>記録の保存場所が別</b>になります。Safari で保存した記録は、アイコンから開いたアプリには出てきません。いつもアイコンから使ってください。
+  </div>
+
+  <!-- 2 -->
+  <h2 id="screen">2. 画面の見かた</h2>
+  <div class="fig">
+    <figure><img class="phone" src="manual/top.png" alt="アプリの画面全体"><figcaption>iPhone の画面</figcaption></figure>
+    <div class="desc">
+      <p><span class="num">1</span><b>操作ボタン</b><br>
+        <span class="btnlike">元に戻す</span> 直前のグラフ操作を取り消します。<br>
+        <span class="btnlike">保存</span> 記録を端末に保存します。<br>
+        <span class="btnlike">一覧</span> 保存した記録を開きます。<br>
+        <span class="btnlike">メニュー</span> 印刷・画像保存・新規作成などはここから。</p>
+      <p><span class="num">2</span><b>患者・検査情報</b><br>No.・検査日・氏名・年齢・性別・測定者を入力します。右上に保存の状態が出ます。</p>
+      <p><span class="num">3</span><b>入力パネル</b><br>これから記入する記号（右/左、気導/骨導）を選びます。画面をスクロールしても上に残ります。</p>
+      <p><span class="num">4</span><b>グラフ</b><br>ここを指でタップして閾値を記入します。</p>
+    </div>
+  </div>
+  <figure><img class="wide" src="manual/tablet.png" alt="iPadの画面"><figcaption>iPad（縦向き）の画面。横向きにすると、グラフと入力パネルが左右に並びます。</figcaption></figure>
+
+  <!-- 3 -->
+  <h2 id="input">3. 検査結果を記入する</h2>
+  <h3>3-1 記号を選ぶ</h3>
+  <div class="fig">
+    <figure><img class="phone" src="manual/expand.png" alt="入力パネルをひらいた状態"><figcaption>「▼詳細」を押してひらいた状態</figcaption></figure>
+    <div class="desc">
+      <p><span class="num">1</span><b>耳</b>：<span class="eR">右</span> か <span class="eL">左</span> を選びます。</p>
+      <p><span class="num">2</span><b>種類</b>：<b>気導</b> か <b>骨導</b> を選びます。</p>
+      <p><span class="num">3</span><b>詳細</b>：押すと下の項目がひらきます。もう一度押すとたためます。スマホではたたんでおくとグラフが広く見えます。</p>
+      <p><span class="num">4</span><b>マスキング</b>：マスキングして測った値は「あり」にします。</p>
+      <p><span class="num">5</span><b>反応</b>：最大出力でも反応がないときは「スケールアウト」にします。</p>
+      <p><span class="num">6</span>いま選んでいる記号が表示されます。</p>
+      <div class="box warn"><b class="t">⚠ マスキング・スケールアウトは戻し忘れに注意</b>
+        「あり」「スケールアウト」は、次に切り替えるまでそのままです。パネルをたたんでいるときは「▼詳細」の上に <b>マスク</b>・<b>SO</b> の印が出ます。
+      </div>
+    </div>
+  </div>
+
+  <table>
+    <tr><th>記号</th><th>意味</th></tr>
+    <tr><td><span class="eR">○</span>（赤）</td><td>右・気導。線で結びます（実線）。</td></tr>
+    <tr><td><span class="eL">×</span>（青）</td><td>左・気導。線で結びます（破線）。</td></tr>
+    <tr><td><span class="eR">⊏</span>（赤）</td><td>右・骨導。線では結びません。</td></tr>
+    <tr><td><span class="eL">⊐</span>（青）</td><td>左・骨導。線では結びません。</td></tr>
+    <tr><td><span class="eR">○↙</span>　<span class="eL">×↘</span></td><td>スケールアウト。記号に斜め下向きの矢印が付き、線では結びません。</td></tr>
+  </table>
+
+  <h3>3-2 グラフに記入する</h3>
+  <ol class="steps">
+    <li>グラフの記入したい位置に<b>指を当てます</b>。</li>
+    <li>指を当てたまま動かすと、緑のラベルに<b>「2000Hz 55dB」</b>のように位置が表示されます。ラベルを見ながら合わせてください。</li>
+    <li>指を<b>離した位置</b>に記号が記入されます（5dB 刻み）。</li>
+  </ol>
+  <figure><img class="wide" src="manual/drag.png" alt="指を当てて位置を合わせているところ"><figcaption>指を当てている間は、ガイド線と位置のラベルが表示されます</figcaption></figure>
+  <ul>
+    <li>同じ耳・同じ種類で同じ周波数にもう一度記入すると、<b>新しい値に置き換わります</b>。</li>
+    <li>気導の記号は自動で線で結ばれます。</li>
+    <li>中間周波数（750・1500・3000・6000Hz）にも記入するときは、<a href="#settings">設定</a>でオンにします。</li>
+  </ul>
+
+  <!-- 4 -->
+  <h2 id="fix">4. 記入した点を直す</h2>
+  <div class="fig">
+    <figure><img class="phone" src="manual/select.png" alt="点を選んで修正"><figcaption>点を選ぶと修正ボタンが出ます</figcaption></figure>
+    <div class="desc">
+      <p><span class="num">1</span><b>点を選ぶ</b><br>下の表の数字のマスをタップします（いちばん確実です）。入力パネルでその点と同じ記号を選んでいるときは、グラフ上の点を同じ位置でタップしても選べます。選んだ点は緑の点線の丸で囲まれます。</p>
+      <p><span class="num">2</span><b>修正ボタン</b>（パネルの「▼詳細」をひらくと表示されます）<br>
+        <span class="btnlike">−5dB</span> 上へ5dB（よく聞こえる側）<br>
+        <span class="btnlike">＋5dB</span> 下へ5dB<br>
+        <span class="btnlike">マスク切替</span> マスキングあり／なしを切り替え<br>
+        <span class="btnlike">SO切替</span> スケールアウトを切り替え<br>
+        <span class="btnlike">削除</span> その点を消す</p>
+      <p><span class="num">3</span><b>遮蔽量</b><br>その周波数で非検査耳に与えた雑音のレベル（dB）を入力できます。マスキング欄（下の表）と同じものです。</p>
+      <div class="box info">間違えたときは、画面上の <span class="btnlike">元に戻す</span> で直前の操作を取り消せます。</div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <h2 id="tables">5. マスキング・SISI・語音検査・所見</h2>
+  <div class="fig">
+    <figure><img class="phone" src="manual/table.png" alt="聴力レベルとマスキングの表"><figcaption>グラフの下にある表（横にスクロールできます）</figcaption></figure>
+    <div class="desc">
+      <p><span class="num">1</span><b>聴力レベルの表</b><br>グラフに記入した値が自動で入ります。<b>↓</b>はスケールアウト、<b>M</b>はマスキングありです。<br>下半分の<b>マスキング欄</b>には、気導・骨導の左右ごとに遮蔽量（dB）を入力します。</p>
+      <p><span class="num">2</span><b>マスキングノイズ</b><br>使用したノイズ（バンドノイズ／ウエイトノイズ／ホワイトノイズ）を選びます。</p>
+    </div>
+  </div>
+  <div class="fig">
+    <figure><img class="phone" src="manual/extra.png" alt="SISI・語音検査・所見"><figcaption>さらに下にある入力欄</figcaption></figure>
+    <div class="desc">
+      <p><span class="num">1</span><b>SISI検査</b>：周波数と、左右の dB・% を入力します（2行まで）。</p>
+      <p><span class="num">2</span><b>語音検査</b>：語音聴取閾値（dB）と語音弁別能（dB・%）を入力します。</p>
+      <p><span class="num">3</span><b>所見・備考</b>：自由に記入できます。印刷・画像には<b>3行（1行あたり全角約55字）</b>まで入ります。</p>
+      <p>その下の「<b>注意書き</b>」を押すと、3分法・4分法、マスキング、記号の書き方の注意をいつでも確認できます。</p>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <h2 id="avg">6. 平均聴力レベル</h2>
+  <div class="fig">
+    <figure><img class="phone" src="manual/avg.png" alt="平均聴力レベルと記号の凡例"><figcaption>グラフの下（iPad では右側）に表示されます</figcaption></figure>
+    <div class="desc">
+      <p><span class="num">1</span>気導の閾値から<b>自動で計算</b>されます。500・1000・2000Hz（6分法は4000Hzも）がそろうと表示されます。</p>
+      <table>
+        <tr><th>3分法</th><td>(a＋b＋c)÷3</td></tr>
+        <tr><th>4分法</th><td>(a＋2b＋c)÷4</td></tr>
+        <tr><th>6分法</th><td>(a＋2b＋2c＋d)÷6</td></tr>
+      </table>
+      <p style="font-size:13px;color:var(--muted)">a＝500Hz、b＝1000Hz、c＝2000Hz、d＝4000Hz</p>
+      <p>スケールアウトを含むときは数値に <b>*</b> が付きます。計算方法（最大出力＋5dB／そのまま）は<a href="#settings">設定</a>で選べます。</p>
+      <p><span class="num">2</span><b>記号の凡例</b>：記号の意味の早見表です。</p>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <h2 id="save">7. 保存する・記録を呼び出す</h2>
+  <h3>7-1 保存する</h3>
+  <div class="fig">
+    <figure><img class="phone" src="manual/save.png" alt="保存ボタンと保存状態"><figcaption>保存すると状態が「保存済み」になります</figcaption></figure>
+    <div class="desc">
+      <p><span class="num">1</span>入力が終わったら <span class="btnlike">保存</span> を押します。</p>
+      <p><span class="num">2</span>右上の表示で保存の状態がわかります。</p>
+      <table>
+        <tr><th>新規・未保存</th><td>まだ一度も保存していない</td></tr>
+        <tr><th>未保存の変更あり</th><td>保存後に変更した（もう一度「保存」を押す）</td></tr>
+        <tr><th>保存済み</th><td>保存した日時が表示される</td></tr>
+      </table>
+      <div class="box info">入力の途中でアプリを閉じても、次に開いたときに<b>途中の内容が自動で戻ります</b>。ただし記録一覧に残すには「保存」が必要です。</div>
+    </div>
+  </div>
+
+  <h3>7-2 保存した記録を開く・削除する</h3>
+  <div class="fig">
+    <figure><img class="phone" src="manual/list.png" alt="保存した記録の一覧"><figcaption>「一覧」を押した画面</figcaption></figure>
+    <div class="desc">
+      <p><span class="num">1</span><b>検索</b>：No. や氏名の一部で絞り込めます。</p>
+      <p><span class="num">2</span><span class="btnlike">開く</span>：その記録を表示します。続けて修正して「保存」すると上書きされます。</p>
+      <p><span class="num">3</span><span class="btnlike">削除</span>：その記録を消します。<b>元に戻せません。</b></p>
+    </div>
+  </div>
+
+  <h3>7-3 次の患者さんを記入する</h3>
+  <p><span class="btnlike">メニュー</span> → <b>「新規作成」</b>を押すと、空の用紙になります。保存していない内容があるときは確認が出ます。</p>
+
+  <!-- 8 -->
+  <h2 id="output">8. 印刷する・画像で保存する</h2>
+  <div class="fig">
+    <figure><img class="phone" src="manual/menu.png" alt="メニュー"><figcaption>「メニュー」を押した画面</figcaption></figure>
+    <div class="desc">
+      <p><span class="num">1</span><b>記録一覧</b>：「一覧」ボタンと同じです。</p>
+      <p><span class="num">2</span><b>画像で保存</b>：用紙1枚分を画像（PNG）にします。iPhone・iPad では共有メニューが出るので、<b>「画像を保存」</b>を選ぶと写真アプリに保存されます。</p>
+      <p><span class="num">3</span><b>印刷 / PDFで保存</b>：プリンターで印刷できます。プリンター選択の画面で PDF として保存することもできます。</p>
+      <p><span class="num">4</span><b>新規作成</b>：空の用紙にします。</p>
+      <p><span class="num">5</span><span class="num">6</span><b>バックアップ</b>：<a href="#backup">9章</a>を見てください。</p>
+      <p>「グラフとマスキングを消去」は、患者情報を残したまま、グラフとマスキング欄だけを消します。</p>
+      <p>「使い方（説明書）」を押すと、この説明書が開きます（電波がなくても開けます）。</p>
+    </div>
+  </div>
+  <figure><img class="wide" src="manual/sheet.png" alt="印刷・画像の見本" style="max-width:520px"><figcaption>印刷・画像の見本（これまでの用紙と同じレイアウト、A4 1枚）</figcaption></figure>
+  <div class="box info"><b class="t">きれいに印刷するには</b>
+    印刷画面で用紙サイズを <b>A4</b> にしてください（ほかのサイズでも1枚に収まりますが、少し小さくなります）。
+  </div>
+
+  <!-- 9 -->
+  <h2 id="backup">9. バックアップ（機種変更・故障に備える）</h2>
+  <p>記録はその端末の中だけにあります。端末の故障・紛失・機種変更に備えて、<b>定期的に（例：月に1回）</b>バックアップを取ってください。</p>
+  <h3>書き出す</h3>
+  <ol class="steps">
+    <li><span class="btnlike">メニュー</span> → <b>「バックアップを書き出す」</b>を押します。</li>
+    <li>全記録が1つのファイル（audiogram_backup_日付.json）になります。共有メニューが出たら<b>「"ファイル"に保存」</b>を選び、院で決めた保存場所に保存します。</li>
+  </ol>
+  <h3>読み込む（新しい端末に移すとき）</h3>
+  <ol class="steps">
+    <li>新しい端末でアプリをホーム画面に追加して開きます。</li>
+    <li><span class="btnlike">メニュー</span> → <b>「バックアップを読み込む」</b>で、書き出したファイルを選びます。</li>
+    <li>すでにある記録は消えず、ファイルの記録が追加されます（同じ記録はより新しい方が残ります）。</li>
+  </ol>
+  <div class="box warn"><b class="t">⚠ バックアップファイルには氏名などの個人情報が入っています</b>
+    院で決めた場所以外（個人のクラウド、メール、LINE など）には保存・送信しないでください。
+  </div>
+
+  <!-- 10 -->
+  <h2 id="settings">10. 設定</h2>
+  <div class="fig">
+    <figure><img class="phone" src="manual/settings.png" alt="設定"><figcaption>平均聴力レベル・記号の下にあります</figcaption></figure>
+    <div class="desc">
+      <table>
+        <tr><th>中間周波数</th><td>750・1500・3000・6000Hz にも記入できるようにします。</td></tr>
+        <tr><th>△□で書く</th><td>マスキングした気導を、右 △・左 □ で表示します（初期設定は用紙と同じく ○× のまま）。</td></tr>
+        <tr><th>左気導の破線</th><td>左気導を結ぶ線を破線にします（オフで実線）。</td></tr>
+        <tr><th>スケールアウトの計算</th><td>平均聴力レベルで、スケールアウトの値を「記録値＋5dB」か「記録値のまま」で計算します。</td></tr>
+        <tr><th>注意書きのページ</th><td>印刷のとき、2枚目に注意書き（3分法・4分法、マスキング、記号の書き方）を付けます。</td></tr>
+      </table>
+      <p>設定は端末ごとに記憶されます。</p>
+    </div>
+  </div>
+
+  <!-- 11 -->
+  <h2 id="faq">11. 困ったとき</h2>
+  <dl class="faq">
+    <dt>保存したはずの記録が一覧に出てこない</dt>
+    <dd>Safari で開いていないか確認してください。<b>ホーム画面のアイコンから</b>開いたアプリと Safari は保存場所が別です（<a href="#setup">1章</a>）。別の端末で保存した記録も出てきません。</dd>
+
+    <dt>グラフの点がうまく狙った位置に入らない</dt>
+    <dd>指を当てたまま動かし、緑のラベルの「○○Hz ○○dB」を見て合わせてから指を離してください。入ったあとでも、点を選んで <span class="btnlike">−5dB</span> <span class="btnlike">＋5dB</span> で直せます。</dd>
+
+    <dt>グラフが入力パネルに隠れて見えない</dt>
+    <dd>入力パネルの「▲閉じる」を押してたたんでください。</dd>
+
+    <dt>マスキングや SO を付けたつもりがないのに付いている</dt>
+    <dd>パネルの「マスキング：あり」「反応：スケールアウト」がそのままになっています。「なし」「あり」に戻し、付いてしまった点は選んで「マスク切替」「SO切替」で直してください。</dd>
+
+    <dt>印刷が2ページになる・小さい</dt>
+    <dd>印刷画面の用紙サイズを A4 にしてください。設定の「注意書きのページを付ける」がオンだと、2枚目に注意書きが付きます。</dd>
+
+    <dt>電波のない場所で使える？</dt>
+    <dd>一度でもアイコンから開いたことがあれば、電波がなくても開いて記録・保存できます。</dd>
+
+    <dt>アプリが新しくなったのに画面が変わらない</dt>
+    <dd>電波のある場所でアプリを開き直してください。iPhone・iPad では、アプリを上にスワイプして一度完全に閉じてから開くと確実です。</dd>
+
+    <dt>Safari の履歴やデータを消したら記録が消えた</dt>
+    <dd>ブラウザのデータを消すと記録も消えます。バックアップファイルがあれば「バックアップを読み込む」で戻せます（<a href="#backup">9章</a>）。</dd>
+  </dl>
+
+  <!-- 12 -->
+  <h2 id="privacy">12. 個人情報の取り扱い</h2>
+  <ul>
+    <li>記録は<b>その端末の中だけ</b>に保存されます。アプリが外部（インターネット）に送信することはありません。</li>
+    <li>端末には必ず<b>パスコード（画面ロック）</b>を設定してください。</li>
+    <li>保存した画像・PDF・バックアップファイルにも氏名が入ります。院で決めた場所にだけ保存し、不要になったものは削除してください。</li>
+    <li>端末を手放す・ほかの用途に回すときは、必要な記録をバックアップしてから、アプリの記録を削除してください（「一覧」から削除、または端末の設定でアプリのデータを削除）。</li>
+  </ul>
+  <p class="noprint" style="margin-top:30px;text-align:center"><a class="back" href="./" style="display:inline-block;padding:8px 20px;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;text-decoration:none">← アプリに戻る</a></p>
+</main>
+<script>
+// 公開されている場所(https)で開いたときは、アプリのアドレスを自動で表示する
+(function(){
+  if(location.protocol==='https:'){
+    var u=location.href.replace(/[?#].*$/,'').replace(/manual\.html$/,'');
+    document.getElementById('appUrl').textContent=u;
+  }
+})();
+</script>
+</body>
+</html>

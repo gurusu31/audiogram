@@ -1,8 +1,11 @@
 // オフラインでも開けるようにするための Service Worker。
 // アプリのファイルだけをキャッシュする(患者データはlocalStorageにあり、ここでは扱わない)。
 // 更新時は CACHE の番号を上げる。
-const CACHE = 'audiogram-v1';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const CACHE = 'audiogram-v2';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
+  './manual.html', './manual/top.png', './manual/tablet.png', './manual/expand.png', './manual/drag.png', './manual/select.png',
+  './manual/table.png', './manual/extra.png', './manual/avg.png', './manual/save.png', './manual/list.png', './manual/menu.png',
+  './manual/sheet.png', './manual/settings.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
