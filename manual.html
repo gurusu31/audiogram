@@ -65,6 +65,8 @@ dl.faq dd{margin:2px 0 0 1.4em}
   main{max-width:none;padding:0}
   h2{break-after:avoid;background:none;border-left-width:4px;margin-top:6mm}
   h3{break-after:avoid}
+  dl.faq dt{break-after:avoid}
+  dl.faq dd{break-inside:avoid}
   figure,.fig,.box,table{break-inside:avoid}
   figure img.phone{width:62mm}
   figure img.wide{width:150mm}
@@ -276,7 +278,7 @@ dl.faq dd{margin:2px 0 0 1.4em}
     <div class="desc">
       <p><span class="num">1</span><b>記録一覧</b>：「一覧」ボタンと同じです。</p>
       <p><span class="num">2</span><b>画像で保存</b>：用紙1枚分を画像（PNG）にします。iPhone・iPad では共有メニューが出るので、<b>「画像を保存」</b>を選ぶと写真アプリに保存されます。</p>
-      <p><span class="num">3</span><b>印刷 / PDFで保存</b>：プリンターで印刷できます。プリンター選択の画面で PDF として保存することもできます。</p>
+      <p><span class="num">3</span><b>印刷 / PDFで保存</b>：iPhone・iPad でアイコンから開いているときは案内が出るので、<b>「共有メニューを開く」→「プリント」</b>の順に押します。Android・PC では、そのまま印刷画面が開きます。</p>
       <p><span class="num">4</span><b>新規作成</b>：空の用紙にします。</p>
       <p><span class="num">5</span><span class="num">6</span><b>バックアップ</b>：<a href="#backup">9章</a>を見てください。</p>
       <p>「グラフとマスキングを消去」は、患者情報を残したまま、グラフとマスキング欄だけを消します。</p>
@@ -316,7 +318,7 @@ dl.faq dd{margin:2px 0 0 1.4em}
         <tr><th>△□で書く</th><td>マスキングした気導を、右 △・左 □ で表示します（初期設定は用紙と同じく ○× のまま）。</td></tr>
         <tr><th>左気導の破線</th><td>左気導を結ぶ線を破線にします（オフで実線）。</td></tr>
         <tr><th>スケールアウトの計算</th><td>平均聴力レベルで、スケールアウトの値を「記録値＋5dB」か「記録値のまま」で計算します。</td></tr>
-        <tr><th>注意書きのページ</th><td>印刷のとき、2枚目に注意書き（3分法・4分法、マスキング、記号の書き方）を付けます。</td></tr>
+        <tr><th>注意書きのページ</th><td>印刷のとき、2枚目に注意書き（3分法・4分法、マスキング、記号の書き方）を付けます（iPhone・iPad の共有メニューからの印刷には付きません）。</td></tr>
       </table>
       <p>設定は端末ごとに記憶されます。</p>
     </div>
@@ -336,6 +338,9 @@ dl.faq dd{margin:2px 0 0 1.4em}
 
     <dt>マスキングや SO を付けたつもりがないのに付いている</dt>
     <dd>パネルの「マスキング：あり」「反応：スケールアウト」がそのままになっています。「なし」「あり」に戻し、付いてしまった点は選んで「マスク切替」「SO切替」で直してください。</dd>
+
+    <dt>iPhone・iPad で印刷できない</dt>
+    <dd>印刷の案内で「共有メニューを開く」→「プリント」を選びます。「画像で保存」から「プリント」を選んでも同じです。プリンターが見つからないときは、プリンターが AirPrint に対応しているか、同じ Wi-Fi につながっているかを確認してください。</dd>
 
     <dt>印刷が2ページになる・小さい</dt>
     <dd>印刷画面の用紙サイズを A4 にしてください。設定の「注意書きのページを付ける」がオンだと、2枚目に注意書きが付きます。</dd>

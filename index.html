@@ -355,6 +355,15 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
   <button data-m="close">閉じる</button>
 </div></dialog>
 
+<dialog id="dPrint"><div class="dbody menu">
+  <div class="dhead"><b>印刷</b></div>
+  <p style="margin:0;font-size:14px">ホーム画面のアイコンから開いているときは、共有メニューから印刷します。<br>下のボタンを押し、出てきたメニューで<b>「プリント」</b>を選んでください（用紙サイズは A4）。</p>
+  <button id="pShare" class="btn primary" style="text-align:center;background:var(--accent);color:#fff">共有メニューを開く</button>
+  <button id="pNative">通常の印刷画面を試す</button>
+  <button id="pCancel">閉じる</button>
+  <p class="note-s">共有メニューからの印刷には、注意書きのページは付きません。</p>
+</div></dialog>
+
 <dialog id="dList"><div class="dbody">
   <div class="dhead"><b>保存した記録</b><button class="btn" id="lClose">閉じる</button></div>
   <input id="lSearch" placeholder="No.・氏名で検索" autocomplete="off">
@@ -913,9 +922,9 @@ $('lItems').addEventListener('click',e=>{
 /* ---------- ファイル出力 ---------- */
 function safeName(s){return String(s||'').replace(/[\\/:*?"<>|\s]+/g,'_');}
 function baseName(){return 'audiogram_'+(st.rec.no?safeName(st.rec.no)+'_':'')+(st.rec.date||today()).replace(/-/g,'');}
-async function deliver(blob,name){
+async function deliver(blob,name,forceShare){
   const coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
-  if(coarse&&navigator.canShare&&window.File){
+  if((coarse||forceShare)&&navigator.canShare&&window.File){
     const file=new File([blob],name,{type:blob.type});
     if(navigator.canShare({files:[file]})){
       try{await navigator.share({files:[file]});return;}
@@ -926,22 +935,40 @@ async function deliver(blob,name){
   const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
-function saveImage(){
+function makeImage(){
   const PW=1654,PH=2339; // A4 200dpi
-  const img=new Image();
-  img.onload=()=>{
-    const c=document.createElement('canvas');c.width=PW;c.height=PH;
-    const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,PW,PH);ctx.drawImage(img,0,0,PW,PH);
-    c.toBlob(b=>{if(!b){alert('画像の作成に失敗しました');return;}deliver(b,baseName()+'.png');},'image/png');
-  };
-  img.onerror=()=>alert('画像の作成に失敗しました');
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(renderSheet(PW,PH));
+  return new Promise((ok,ng)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas');c.width=PW;c.height=PH;
+      const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,PW,PH);ctx.drawImage(img,0,0,PW,PH);
+      c.toBlob(b=>b?ok(b):ng(new Error('toBlob')),'image/png');
+    };
+    img.onerror=()=>ng(new Error('svg'));
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(renderSheet(PW,PH));
+  });
+}
+function saveImage(){
+  makeImage().then(b=>deliver(b,baseName()+'.png')).catch(()=>alert('画像の作成に失敗しました'));
 }
 function preparePrint(){
   $('printSheet').innerHTML=renderSheet('210mm','296mm');
   $('printNotes').innerHTML=set.notes?'<h2>注意書き（平均聴力・マスキング・記号の書き方）</h2>'+$('notesBody').innerHTML:'';
 }
-function doPrint(){preparePrint();window.print();}
+function nativePrint(){preparePrint();window.print();}
+// iPhone・iPad のホーム画面アプリでは window.print() が働かないことがあるため、共有メニューの「プリント」へ案内する。
+// 共有はボタンを押した直後でないと拒否されるので、画像は先に作っておく。
+let printBlob=null;
+function doPrint(){
+  if(navigator.standalone!==true){nativePrint();return;}
+  printBlob=null;$('pShare').disabled=true;$('pShare').textContent='準備中…';
+  $('dPrint').showModal();
+  makeImage().then(b=>{printBlob=b;$('pShare').disabled=false;$('pShare').textContent='共有メニューを開く';})
+    .catch(()=>{$('pShare').textContent='画像を作成できませんでした';});
+}
+$('pShare').addEventListener('click',()=>{if(!printBlob)return;const b=printBlob;$('dPrint').close();deliver(b,baseName()+'.png',true);});
+$('pNative').addEventListener('click',()=>{$('dPrint').close();nativePrint();});
+$('pCancel').addEventListener('click',()=>$('dPrint').close());
 window.addEventListener('beforeprint',preparePrint);
 
 function exportBackup(){
